@@ -30,10 +30,11 @@ It uses:
 ## Project Structure
 
 ```text
-movie_recommendation-_system/
+movie_recommendation_system/
 ├── app.py
 ├── movies.csv
 ├── ratings.csv
+├── ratings_sample.csv
 ├── requirements.txt
 ├── README.md
 └── movie_recommendation.ipynb
@@ -69,7 +70,7 @@ This mode recommends movies for a specific user by identifying similar users bas
 ### 1. Open the project folder
 
 ```bash
-cd /mnt/c/Users/HP/Desktop/Portfolio/movie_recommendation-_system
+cd /mnt/c/Users/HP/Desktop/Portfolio/movie_recommendation_system
 ```
 
 ### 2. Create or use a virtual environment
@@ -135,6 +136,43 @@ These values are based on the CSV files currently included in the project.
 - The original notebook, `movie_recommendation.ipynb`, is still included for reference.
 - The production-style app entry point is `app.py`.
 - Dependency versions were adjusted to ensure Streamlit compatibility with pandas.
+- The app uses static CSV data, not live movie APIs or real-time ratings.
+- For deployment, the app defaults to `ratings_sample.csv` so it can run on lightweight hosting.
+- To force local usage of the larger dataset, set `USE_FULL_RATINGS_DATA=1`.
+
+## Deployment
+
+### Streamlit Community Cloud
+
+This project is designed to deploy cleanly on Streamlit Community Cloud.
+
+1. Push this repo to GitHub.
+2. Go to Streamlit Community Cloud.
+3. Create a new app and select this repository.
+4. Set the main file path to:
+
+```text
+app.py
+```
+
+No Vercel configuration is needed.
+
+### Local Full Dataset Override
+
+If you want to run against the larger local `ratings.csv` file instead of the bundled deployment sample:
+
+Git Bash / WSL:
+
+```bash
+USE_FULL_RATINGS_DATA=1 venv/Scripts/python.exe -m streamlit run app.py
+```
+
+Windows Command Prompt:
+
+```cmd
+set USE_FULL_RATINGS_DATA=1
+venv\Scripts\python.exe -m streamlit run app.py
+```
 
 ## Future Improvements
 
@@ -142,7 +180,7 @@ These values are based on the CSV files currently included in the project.
 - Add fuzzy title search for better matching
 - Add hybrid recommendations combining multiple strategies
 - Add model evaluation metrics and recommendation quality tracking
-- Deploy the app to Streamlit Community Cloud or another hosting platform
+- Add a toggle for switching between deployment sample data and full local datasets
 
 ## Author
 

@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import os
 
 import altair as alt
 import pandas as pd
@@ -10,7 +11,8 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 BASE_DIR = Path(__file__).resolve().parent
 MOVIES_PATH = BASE_DIR / "movies.csv"
-RATINGS_PATH = BASE_DIR / "ratings.csv"
+DEFAULT_RATINGS_PATH = BASE_DIR / "ratings_sample.csv"
+FULL_RATINGS_PATH = BASE_DIR / "ratings.csv"
 
 
 st.set_page_config(
@@ -192,21 +194,40 @@ def inject_styles() -> None:
 
 
 @st.cache_data(show_spinner=False)
-def load_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def resolve_ratings_path() -> Path:
+    env_path = os.getenv("MOVIE_RATINGS_PATH")
+    if env_path:
+        candidate = Path(env_path)
+        if candidate.exists():
+            return candidate
+
+    use_full_data = os.getenv("USE_FULL_RATINGS_DATA", "").lower() in {"1", "true", "yes"}
+    if use_full_data and FULL_RATINGS_PATH.exists():
+        return FULL_RATINGS_PATH
+
+    if DEFAULT_RATINGS_PATH.exists():
+        return DEFAULT_RATINGS_PATH
+
+    return FULL_RATINGS_PATH
+
+
+@st.cache_data(show_spinner=False)
+def load_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, str]:
     movies = pd.read_csv(MOVIES_PATH)
-    ratings = pd.read_csv(RATINGS_PATH)
+    ratings_path = resolve_ratings_path()
+    ratings = pd.read_csv(ratings_path)
 
     movies["genres"] = movies["genres"].fillna("Unknown")
     movies["year"] = movies["title"].str.extract(r"\((\d{4})\)$")
     movies["clean_title"] = movies["title"].str.replace(r"\s+\(\d{4}\)$", "", regex=True)
 
     merged = ratings.merge(movies, on="movieId", how="inner")
-    return movies, ratings, merged
+    return movies, ratings, merged, ratings_path.name
 
 
 @st.cache_resource(show_spinner=False)
 def build_models() -> dict[str, object]:
-    movies, ratings, merged = load_data()
+    movies, ratings, merged, _ = load_data()
 
     corpus = (
         movies["clean_title"].fillna("")
@@ -316,7 +337,9 @@ def recommend_for_user(
     return recommendations[["title", "genres", "year", "predicted_rating"]]
 
 
-def render_overview(movies: pd.DataFrame, ratings: pd.DataFrame, merged: pd.DataFrame) -> None:
+def render_overview(
+    movies: pd.DataFrame, ratings: pd.DataFrame, merged: pd.DataFrame, ratings_source_name: str
+) -> None:
     st.markdown(
         """
         <div class="hero">
@@ -332,8 +355,8 @@ def render_overview(movies: pd.DataFrame, ratings: pd.DataFrame, merged: pd.Data
     )
 
     st.info(
-        "This app uses a static historical CSV dataset bundled with the project. "
-        "Recommendations, ratings, and counts are not live movie data."
+        f"This app uses a static historical CSV dataset bundled with the project "
+        f"(`{ratings_source_name}`). Recommendations, ratings, and counts are not live movie data."
     )
 
     col1, col2, col3, col4 = st.columns(4)
@@ -407,10 +430,10 @@ def render_overview(movies: pd.DataFrame, ratings: pd.DataFrame, merged: pd.Data
 
 def main() -> None:
     inject_styles()
-    movies, ratings, merged = load_data()
+    movies, ratings, merged, ratings_source_name = load_data()
     models = build_models()
 
-    render_overview(movies, ratings, merged)
+    render_overview(movies, ratings, merged, ratings_source_name)
 
     st.sidebar.title("Recommendation Controls")
     mode = st.sidebar.radio(
