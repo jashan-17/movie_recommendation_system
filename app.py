@@ -127,6 +127,15 @@ def inject_styles() -> None:
                 color: #cbd5e1;
                 font-weight: 600;
             }
+            section[data-testid="stSidebar"] .stRadio > div {
+                gap: 0.35rem;
+            }
+            section[data-testid="stSidebar"] .stRadio [role="radiogroup"] {
+                gap: 0.35rem;
+            }
+            section[data-testid="stSidebar"] .stRadio [data-baseweb="radio"] {
+                align-items: center;
+            }
             section[data-testid="stSidebar"] [data-baseweb="select"] > div,
             section[data-testid="stSidebar"] .stTextInput input,
             section[data-testid="stSidebar"] .stNumberInput input {
@@ -134,10 +143,19 @@ def inject_styles() -> None:
                 color: #f8fafc;
                 border: 1px solid rgba(148, 163, 184, 0.26);
             }
-            .stRadio [role="radiogroup"] label[data-baseweb="radio"] > div:first-child {
-                background: rgba(255, 255, 255, 0.05);
+            section[data-testid="stSidebar"] .stNumberInput [data-baseweb="input"] {
+                background: rgba(15, 23, 42, 0.72);
+                border: 1px solid rgba(148, 163, 184, 0.26);
                 border-radius: 12px;
-                padding: 0.2rem 0.35rem;
+                overflow: hidden;
+            }
+            section[data-testid="stSidebar"] .stNumberInput button {
+                background: rgba(255, 255, 255, 0.06);
+                color: #e2e8f0;
+                border: none;
+            }
+            section[data-testid="stSidebar"] .stNumberInput button:hover {
+                background: rgba(255, 255, 255, 0.12);
             }
             .stSelectbox [data-baseweb="select"] > div {
                 border-radius: 12px;
@@ -311,6 +329,11 @@ def render_overview(movies: pd.DataFrame, ratings: pd.DataFrame, merged: pd.Data
         </div>
         """,
         unsafe_allow_html=True,
+    )
+
+    st.info(
+        "This app uses a static historical CSV dataset bundled with the project. "
+        "Recommendations, ratings, and counts are not live movie data."
     )
 
     col1, col2, col3, col4 = st.columns(4)
